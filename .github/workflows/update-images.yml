@@ -1,0 +1,40 @@
+name: Update dairy and butter product images
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace product images
+        run: |
+          python3 - <<'PY'
+          import re
+          mapping = [
+              ("قشطة جاموسي", "qashta-gamusi.jpg"),
+              ("قشطة بقري", "qashta-baqari.jpg"),
+              ("قشطة بقري على جاموسي", "qashta-mixed.jpg"),
+              ("جبنة قريش", "gebna-qareesh.jpg"),
+              ("حليب جاموسي", "halib-gamusi.jpg"),
+              ("حليب بقري", "halib-baqari.jpg"),
+              (r"زبدة جاموسي بيضاء \(الأكثر طلبًا\)", "zebda-gamusi.jpg"),
+              ("زبدة بقري صفراء", "zebda-baqari.jpg"),
+          ]
+          s = open("index.html", encoding="utf-8").read()
+          for name, fn in mapping:
+              pat = r'("name":"' + name + r'"(?:(?!["]name["]:).)*?"img":")data:image/[^"]+'
+              s, n = re.subn(pat, r"\g<1>images/" + fn, s, count=1)
+              assert n == 1, (name, n)
+              print("updated", fn)
+          assert s.count('"img":"images/') == 8
+          open("index.html", "w", encoding="utf-8").write(s)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/update-images.yml
+          git add index.html
+          git commit -m "Update dairy and butter product images"
+          git push
