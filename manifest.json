@@ -1,0 +1,14 @@
+{
+  "name": "زين ماركت",
+  "short_name": "زين ماركت",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#ffffff",
+  "theme_color": "#14532d",
+  "icons": [
+    {"src": "images/asal-aashab.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any"}
+  ]
+}
